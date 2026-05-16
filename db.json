@@ -1,0 +1,11 @@
+{
+  "users": [
+    {
+      "name": "Ashwin Kumar",
+      "email": "ashofficial338@gmail.com",
+      "password": "Ashwin1234",
+      "id": "VELMHCWaACU"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

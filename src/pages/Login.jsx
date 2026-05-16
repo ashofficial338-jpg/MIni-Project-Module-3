@@ -1,0 +1,152 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { loginUser } from "../services/authApi";
+
+import { motion } from "framer-motion";
+
+import { Mail, Lock, Dumbbell, Flame } from "lucide-react";
+
+function Login() {
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    try {
+      const user = await loginUser(form.email, form.password);
+
+      console.log("LOGIN RESPONSE:", user); // debug important
+
+      // ✅ FIXED CONDITION (NO .length)
+      if (user) {
+        localStorage.setItem(
+          "currentUser",
+          JSON.stringify(user)
+        );
+
+        alert("🔥 Login Successful");
+
+        navigate("/");
+      } else {
+        alert("❌ Invalid Credentials");
+      }
+    } catch (error) {
+      console.log(error);
+      alert(
+        error?.response?.data?.message || "Login Failed"
+      );
+    }
+  };
+
+  return (
+    <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
+      
+      {/* Background Image */}
+      <img
+        src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438"
+        alt="gym"
+        className="absolute inset-0 w-full h-full object-cover"
+      />
+
+      {/* Dark Overlay */}
+      <div className="absolute inset-0 bg-black/75"></div>
+
+      {/* Glow Effects */}
+      <div className="absolute top-10 left-10 w-72 h-72 bg-red-500/20 blur-3xl rounded-full animate-pulse"></div>
+
+      <div className="absolute bottom-10 right-10 w-72 h-72 bg-orange-500/20 blur-3xl rounded-full animate-bounce"></div>
+
+      {/* Login Card */}
+      <motion.form
+        initial={{ opacity: 0, y: 80, scale: 0.8 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.7 }}
+        onSubmit={handleSubmit}
+        className="relative z-10 w-full max-w-md backdrop-blur-2xl bg-white/10 border border-white/10 rounded-[35px] shadow-2xl p-8"
+      >
+        {/* Icon */}
+        <div className="flex justify-center mb-6">
+          <div className="bg-gradient-to-r from-red-500 to-orange-500 p-5 rounded-3xl shadow-xl">
+            <Dumbbell className="text-white" size={40} />
+          </div>
+        </div>
+
+        {/* Heading */}
+        <h2 className="text-4xl font-extrabold text-center text-white">
+          Welcome Back
+        </h2>
+
+        <p className="text-gray-300 text-center mt-3 mb-8">
+          Continue your fitness journey 💪🔥
+        </p>
+
+        {/* Email */}
+        <div className="relative mb-5">
+          <Mail
+            className="absolute left-4 top-4 text-red-400"
+            size={22}
+          />
+
+          <input
+            type="email"
+            value={form.email}
+            placeholder="Enter Email"
+            className="w-full pl-12 pr-4 py-4 rounded-2xl bg-black/40 border border-white/10 text-white outline-none focus:border-red-500 transition-all"
+            onChange={(e) =>
+              setForm({ ...form, email: e.target.value })
+            }
+          />
+        </div>
+
+        {/* Password */}
+        <div className="relative mb-6">
+          <Lock
+            className="absolute left-4 top-4 text-orange-400"
+            size={22}
+          />
+
+          <input
+            type="password"
+            value={form.password}
+            placeholder="Enter Password"
+            className="w-full pl-12 pr-4 py-4 rounded-2xl bg-black/40 border border-white/10 text-white outline-none focus:border-orange-500 transition-all"
+            onChange={(e) =>
+              setForm({ ...form, password: e.target.value })
+            }
+          />
+        </div>
+
+        {/* Button */}
+        <motion.button
+          whileHover={{
+            scale: 1.03,
+            boxShadow: "0px 0px 25px rgb(239,68,68)",
+          }}
+          whileTap={{ scale: 0.95 }}
+          className="w-full cursor-pointer bg-gradient-to-r from-red-500 to-orange-500 text-white py-4 rounded-2xl font-bold text-lg shadow-xl flex items-center justify-center gap-2"
+        >
+          <Flame size={22} />
+          Login Now
+        </motion.button>
+
+        {/* Signup */}
+        <p className="text-center text-gray-400 mt-6">
+          Don’t have an account?{" "}
+          <span
+            onClick={() => navigate("/signup")}
+            className="text-red-400 cursor-pointer hover:text-orange-400 transition-all"
+          >
+            Signup
+          </span>
+        </p>
+      </motion.form>
+    </div>
+  );
+}
+
+export default Login;
