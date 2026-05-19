@@ -1,35 +1,72 @@
+// src/services/authApi.js
+
 const API = "http://localhost:4000/users";
 
 
-// ======================
-// ✅ SIGNUP USER (FIXED)
-// ======================
+// =============================
+// ✅ SIGNUP USER
+// =============================
+
 export const signupUser = async (userData) => {
-  const response = await fetch(API, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(userData),
-  });
 
-  // ❌ prevent fake success
-  if (!response.ok) {
-    throw new Error("Signup Failed");
+  try {
+
+    // ✅ Check Existing Email
+    const checkUser = await fetch(
+      `${API}?email=${userData.email}`
+    );
+
+    const existingUser = await checkUser.json();
+
+    // ✅ Duplicate Email
+    if (existingUser.length > 0) {
+      throw new Error("Email already exists");
+    }
+
+    // ✅ Create User
+    const response = await fetch(API, {
+
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json",
+      },
+
+      body: JSON.stringify(userData),
+    });
+
+    // ✅ Error Handling
+    if (!response.ok) {
+      throw new Error("Signup Failed");
+    }
+
+    const data = await response.json();
+
+    return data;
+
+  } catch (error) {
+
+    console.log("SIGNUP ERROR:", error);
+
+    throw error;
   }
-
-  const data = await response.json();
-  return data;
 };
 
 
-// ======================
-// ✅ LOGIN USER (FIXED SAFE)
-// ======================
-export const loginUser = async (email, password) => {
+// =============================
+// ✅ LOGIN USER
+// =============================
+
+export const loginUser = async (
+  email,
+  password
+) => {
+
   try {
-    // Step 1: fetch user by email only
-    const response = await fetch(`${API}?email=${email}`);
+
+    const response = await fetch(
+      `${API}?email=${email}`
+    );
 
     if (!response.ok) {
       throw new Error("Login Failed");
@@ -37,21 +74,25 @@ export const loginUser = async (email, password) => {
 
     const data = await response.json();
 
-    // Step 2: check user exists
+    // ❌ User Not Found
     if (!data || data.length === 0) {
       return null;
     }
 
     const user = data[0];
 
-    // Step 3: validate password
+    // ❌ Wrong Password
     if (user.password !== password) {
       return null;
     }
 
+    // ✅ Success
     return user;
+
   } catch (error) {
+
     console.log("LOGIN ERROR:", error);
+
     throw error;
   }
 };

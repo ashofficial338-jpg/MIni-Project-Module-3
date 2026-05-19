@@ -1,10 +1,20 @@
+// src/pages/Signup.jsx
+
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { signupUser } from "../services/authApi";
+
 import { motion } from "framer-motion";
-import { User, Mail, Lock, Dumbbell } from "lucide-react";
+
+import {
+  User,
+  Mail,
+  Lock,
+  Dumbbell,
+} from "lucide-react";
 
 function Signup() {
+
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -13,12 +23,19 @@ function Signup() {
     password: "",
   });
 
+
+  // =============================
+  // ✅ HANDLE SUBMIT
+  // =============================
+
   const handleSubmit = async (e) => {
+
     e.preventDefault();
 
     const emailRegex = /\S+@\S+\.\S+/;
 
-    // ✅ validation
+
+    // ✅ Empty Validation
     if (
       !form.name.trim() ||
       !form.email.trim() ||
@@ -27,34 +44,54 @@ function Signup() {
       return alert("All fields required");
     }
 
+
+    // ✅ Email Validation
     if (!emailRegex.test(form.email)) {
       return alert("Invalid Email Format");
     }
 
+
     try {
+
       const res = await signupUser(form);
 
       console.log("SIGNUP RESPONSE:", res);
 
-      // ✅ SAFE SUCCESS CHECK
-      if (res?.success || res?.id || res?.user) {
+
+      // ✅ Success
+      if (res?.id) {
+
         alert("🔥 Signup Successful");
+
+        // clear form
+        setForm({
+          name: "",
+          email: "",
+          password: "",
+        });
+
         navigate("/login");
+
       } else {
-        alert(res?.message || "Signup Failed");
+
+        alert("Signup Failed");
       }
+
     } catch (error) {
+
       console.log("SIGNUP ERROR:", error);
 
       alert(
-        error?.response?.data?.message || "Signup Failed"
+        error.message || "Signup Failed"
       );
     }
   };
 
+
   return (
+
     <div className="relative min-h-screen flex items-center justify-center overflow-hidden bg-black">
-      
+
       {/* Background Image */}
       <img
         src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48"
@@ -62,27 +99,55 @@ function Signup() {
         className="absolute inset-0 w-full h-full object-cover"
       />
 
+
       {/* Overlay */}
       <div className="absolute inset-0 bg-black/75"></div>
 
-      {/* Glow */}
+
+      {/* Glow Effects */}
       <div className="absolute top-10 left-10 w-72 h-72 bg-red-500/20 blur-3xl rounded-full animate-pulse"></div>
+
       <div className="absolute bottom-10 right-10 w-72 h-72 bg-orange-500/20 blur-3xl rounded-full animate-bounce"></div>
 
-      {/* Card */}
+
+      {/* Signup Card */}
       <motion.form
-        initial={{ opacity: 0, y: 80, scale: 0.8 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.7 }}
+
+        initial={{
+          opacity: 0,
+          y: 80,
+          scale: 0.8,
+        }}
+
+        animate={{
+          opacity: 1,
+          y: 0,
+          scale: 1,
+        }}
+
+        transition={{
+          duration: 0.7,
+        }}
+
         onSubmit={handleSubmit}
+
         className="relative z-10 w-full max-w-md backdrop-blur-2xl bg-white/10 border border-white/10 rounded-[35px] shadow-2xl p-8"
       >
-        {/* Icon */}
+
+        {/* Logo */}
         <div className="flex justify-center mb-6">
+
           <div className="bg-gradient-to-r from-red-500 to-orange-500 p-5 rounded-3xl shadow-xl">
-            <Dumbbell className="text-white" size={40} />
+
+            <Dumbbell
+              className="text-white"
+              size={40}
+            />
+
           </div>
+
         </div>
+
 
         {/* Title */}
         <h2 className="text-4xl font-extrabold text-center text-white">
@@ -93,74 +158,134 @@ function Signup() {
           Start your fitness journey 💪🔥
         </p>
 
+
         {/* Name */}
         <div className="relative mb-5">
-          <User className="absolute left-4 top-4 text-red-400" size={22} />
+
+          <User
+            className="absolute left-4 top-4 text-red-400"
+            size={22}
+          />
 
           <input
             type="text"
+
             value={form.name}
+
             placeholder="Full Name"
+
             className="w-full pl-12 pr-4 py-4 rounded-2xl bg-black/40 border border-white/10 text-white outline-none focus:border-red-500"
+
             onChange={(e) =>
-              setForm({ ...form, name: e.target.value })
+              setForm({
+                ...form,
+                name: e.target.value,
+              })
             }
           />
+
         </div>
+
 
         {/* Email */}
         <div className="relative mb-5">
-          <Mail className="absolute left-4 top-4 text-orange-400" size={22} />
+
+          <Mail
+            className="absolute left-4 top-4 text-orange-400"
+            size={22}
+          />
 
           <input
             type="email"
+
             value={form.email}
+
             placeholder="Email Address"
+
             className="w-full pl-12 pr-4 py-4 rounded-2xl bg-black/40 border border-white/10 text-white outline-none focus:border-orange-500"
+
             onChange={(e) =>
-              setForm({ ...form, email: e.target.value })
+              setForm({
+                ...form,
+                email: e.target.value,
+              })
             }
           />
+
         </div>
+
 
         {/* Password */}
         <div className="relative mb-6">
-          <Lock className="absolute left-4 top-4 text-yellow-400" size={22} />
+
+          <Lock
+            className="absolute left-4 top-4 text-yellow-400"
+            size={22}
+          />
 
           <input
             type="password"
+
             value={form.password}
+
             placeholder="Password"
+
             className="w-full pl-12 pr-4 py-4 rounded-2xl bg-black/40 border border-white/10 text-white outline-none focus:border-yellow-500"
+
             onChange={(e) =>
-              setForm({ ...form, password: e.target.value })
+              setForm({
+                ...form,
+                password: e.target.value,
+              })
             }
           />
+
         </div>
 
-        {/* Button */}
+
+        {/* Submit Button */}
         <motion.button
+
           whileHover={{
             scale: 1.03,
-            boxShadow: "0px 0px 25px rgb(239,68,68)",
+            boxShadow:
+              "0px 0px 25px rgb(239,68,68)",
           }}
-          whileTap={{ scale: 0.95 }}
+
+          whileTap={{
+            scale: 0.95,
+          }}
+
+          type="submit"
+
           className="w-full cursor-pointer bg-gradient-to-r from-red-500 to-orange-500 text-white py-4 rounded-2xl font-bold text-lg shadow-xl"
         >
+
           Create Account
+
         </motion.button>
+
 
         {/* Footer */}
         <p className="text-center text-gray-400 mt-6">
+
           Already have an account?{" "}
+
           <span
+
             onClick={() => navigate("/login")}
+
             className="text-red-400 cursor-pointer hover:text-orange-400"
           >
+
             Login
+
           </span>
+
         </p>
+
       </motion.form>
+
     </div>
   );
 }
