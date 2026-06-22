@@ -1,98 +1,94 @@
 // src/services/authApi.js
 
-const API = "http://localhost:4000/users";
+const API =
+  "https://fitness-api.onrender.com/users";
 
-
-// =============================
-// ✅ SIGNUP USER
-// =============================
+// ======================
+// SIGNUP
+// ======================
 
 export const signupUser = async (userData) => {
-
   try {
-
-    // ✅ Check Existing Email
-    const checkUser = await fetch(
-      `${API}?email=${userData.email}`
+    const emailCheck = await fetch(
+      `${API}?email=${encodeURIComponent(
+        userData.email
+      )}`
     );
 
-    const existingUser = await checkUser.json();
-
-    // ✅ Duplicate Email
-    if (existingUser.length > 0) {
-      throw new Error("Email already exists");
+    if (!emailCheck.ok) {
+      throw new Error("Server Error");
     }
 
-    // ✅ Create User
-    const response = await fetch(API, {
+    const existingUsers =
+      await emailCheck.json();
 
+    if (existingUsers.length > 0) {
+      throw new Error(
+        "Email already exists"
+      );
+    }
+
+    const response = await fetch(API, {
       method: "POST",
 
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type":
+          "application/json",
       },
 
-      body: JSON.stringify(userData),
+      body: JSON.stringify({
+        ...userData,
+        id: crypto.randomUUID(),
+      }),
     });
 
-    // ✅ Error Handling
     if (!response.ok) {
-      throw new Error("Signup Failed");
+      throw new Error(
+        "Failed to create account"
+      );
     }
 
-    const data = await response.json();
-
-    return data;
-
+    return await response.json();
   } catch (error) {
-
-    console.log("SIGNUP ERROR:", error);
-
+    console.error(error);
     throw error;
   }
 };
 
-
-// =============================
-// ✅ LOGIN USER
-// =============================
+// ======================
+// LOGIN
+// ======================
 
 export const loginUser = async (
   email,
   password
 ) => {
-
   try {
-
     const response = await fetch(
-      `${API}?email=${email}`
+      `${API}?email=${encodeURIComponent(
+        email
+      )}`
     );
 
     if (!response.ok) {
       throw new Error("Login Failed");
     }
 
-    const data = await response.json();
+    const users = await response.json();
 
-    // ❌ User Not Found
-    if (!data || data.length === 0) {
+    if (!users.length) {
       return null;
     }
 
-    const user = data[0];
+    const user = users[0];
 
-    // ❌ Wrong Password
     if (user.password !== password) {
       return null;
     }
 
-    // ✅ Success
     return user;
-
   } catch (error) {
-
-    console.log("LOGIN ERROR:", error);
-
+    console.error(error);
     throw error;
   }
 };

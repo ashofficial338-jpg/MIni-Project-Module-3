@@ -5,7 +5,18 @@
       "email": "ashofficial338@gmail.com",
       "password": "Ashwin1234",
       "id": "PRP1F0qw47I"
+    },
+    {
+      "name": "Lavanaya",
+      "email": "LavNaga@gmail.com",
+      "password": "Lav2003",
+      "id": "QBlrTu8ZG4E"
+    },
+    {
+      "name": "Ashwin",
+      "email": "Naga1975@gmail.com",
+      "password": "LavAshwin2001",
+      "id": "-Ly5tc4TZss"
     }
-  ],
-  "$schema": "./node_modules/json-server/schema.json"
+  ]
 }

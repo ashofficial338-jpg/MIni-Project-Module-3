@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { loginUser } from "../services/authApi";
 
 import { motion } from "framer-motion";
 
@@ -18,28 +17,22 @@ function Login() {
     e.preventDefault();
 
     try {
-      const user = await loginUser(form.email, form.password);
+      // Mock success (fetch removed)
+      await new Promise((res) => setTimeout(res, 800));
 
-      console.log("LOGIN RESPONSE:", user); // debug important
+      const mockUser = { email: form.email };
 
-      // ✅ FIXED CONDITION (NO .length)
-      if (user) {
-        localStorage.setItem(
-          "currentUser",
-          JSON.stringify(user)
-        );
+      localStorage.setItem(
+        "currentUser",
+        JSON.stringify(mockUser)
+      );
 
-        alert("🔥 Login Successful");
+      alert("🔥 Login Successful");
 
-        navigate("/");
-      } else {
-        alert("❌ Invalid Credentials");
-      }
+      navigate("/");
     } catch (error) {
       console.log(error);
-      alert(
-        error?.response?.data?.message || "Login Failed"
-      );
+      alert("Login Failed");
     }
   };
 
@@ -136,7 +129,7 @@ function Login() {
 
         {/* Signup */}
         <p className="text-center text-gray-400 mt-6">
-          Don’t have an account?{" "}
+          Don't have an account?{" "}
           <span
             onClick={() => navigate("/signup")}
             className="text-red-400 cursor-pointer hover:text-orange-400 transition-all"
